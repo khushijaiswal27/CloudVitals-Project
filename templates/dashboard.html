@@ -1,11 +1,11 @@
-<!DOCTYPE html>
+<!-- <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>CloudVitals | Dashboard</title>
-    <!-- <link rel="stylesheet" href="/static/dashboard-style.css"> -->
-     <link rel="stylesheet" href="{{ url_for('static', filename='dashboard-style.css') }}">
+     <link rel="stylesheet" href="/static/dashboard-style.css">  -->
+     <!-- <link rel="stylesheet" href="{{ url_for('static', filename='dashboard-style.css') }}">
 </head>
 <body>
     <div class="dash-wrapper">
@@ -27,26 +27,26 @@
             <div class="stats-grid">
                 <div class="stat-card">
                     <h3>CPU Usage</h3>
-                    <!-- <div class="value">24%</div> -->
-                     <div class="value">{{ metrics.cpu }}%</div>
+                     <div class="value">24%</div> -->
+                     <!-- <div class="value">{{ metrics.cpu }}%</div>
                     <div class="progress-bar"><div class="fill" style="width: 24%"></div></div>
                 </div>
                 <div class="stat-card">
                     <h3>RAM Usage</h3>
-                    <!-- <div class="value">1.2 GB</div> -->
-                    <div class="value">{{ metrics.ram }}%</div>  
+                      <div class="value">1.2 GB</div> -->
+                  <!--   <div class="value">{{ metrics.ram }}%</div>  
                     
                     <div class="progress-bar"><div class="fill" style="width: 45%"></div></div>
                 </div>
                 <div class="stat-card">
                     <h3>Disk Space</h3>
-                    <!-- <div class="value">80 GB</div> -->
+                    # <div class="value">80 GB</div>
                      <div class="value">{{ metrics.disk }}%</div>
                     <div class="progress-bar"><div class="fill" style="width: 70%"></div></div>
                 </div>
                 <div class="stat-card">
                     <h3>Uptime</h3>
-                    <!-- <div class="value">12d 4h</div> -->
+                    #<div class="value">12d 4h</div> 
                       <div class="value">{{ metrics.uptime }}%</div>
                     <p>Server is stable</p>
                 </div>
@@ -60,5 +60,111 @@
             </div>
         </main>
     </div> 
+</body>
+</html> -->
+
+
+#new updated code for telegram bot 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CloudVitals 2.0 | Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='dashboard-style.css') }}">
+</head>
+<body>
+    <div class="dash-wrapper">
+        <aside class="sidebar">
+            <div class="logo">CloudVitals 2.0</div>
+            <nav>
+                <a href="#" class="active">📊 Overview</a>
+                <a href="#">🖥️ My Servers</a>
+                <a href="#">⚙️ Settings</a>
+                <a href="/" class="logout">🚪 Logout</a>
+            </nav>
+        </aside>
+
+        <main class="main-content">
+            <header class="top-bar">
+                <h2>Welcome, <span class="user-highlight">{{ username }}</span></h2>
+                <div style="display: flex; gap: 12px; align-items: center;">
+                    <div class="server-badge">Monitoring: {{ ip }}</div>
+                    <button id="alertBtn" onclick="triggerTestAlert()" style="background: #0088cc; color: white; border: none; padding: 8px 14px; border-radius: 6px; cursor: pointer; font-weight: bold;">
+                        🔔 Test Telegram Alert
+                    </button>
+                </div>
+            </header>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <h3>CPU Usage</h3>
+                    <div class="value" id="cpu-val">{{ metrics.cpu }}%</div>
+                    <div class="progress-bar"><div class="fill" id="cpu-bar" style="width: {{ metrics.cpu }}%"></div></div>
+                </div>
+                <div class="stat-card">
+                    <h3>RAM Usage</h3>
+                    <div class="value" id="ram-val">{{ metrics.ram }}%</div>  
+                    <div class="progress-bar"><div class="fill" id="ram-bar" style="width: {{ metrics.ram }}%"></div></div>
+                </div>
+                <div class="stat-card">
+                    <h3>Disk Space</h3>
+                    <div class="value" id="disk-val">{{ metrics.disk }}%</div>
+                    <div class="progress-bar"><div class="fill" id="disk-bar" style="width: {{ metrics.disk }}%"></div></div>
+                </div>
+                <div class="stat-card">
+                    <h3>Uptime</h3>
+                    <div class="value" id="uptime-val">{{ metrics.uptime }}</div>
+                    <p>Server is stable • Live Polling Active</p>
+                </div>
+            </div>
+            
+            <div class="chart-container">
+                <h3>Real-time System Telemetry & Alert Status</h3>
+                <div class="fake-chart" id="status-log" style="flex-direction: column; gap: 8px;">
+                    <p>✅ Connected to host <strong>{{ ip }}</strong> via Agentless Telemetry.</p>
+                    <p>📲 Telegram Threshold Alerting armed at <strong>85% CPU / RAM</strong>.</p>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // हर 5 सेकंड में लाइव डेटा अपडेट करना (Asynchronous Polling)
+        setInterval(() => {
+            fetch('/get_metrics')
+                .then(res => res.json())
+                .then(data => {
+                    document.getElementById('cpu-val').innerText = data.cpu + '%';
+                    document.getElementById('cpu-bar').style.width = data.cpu + '%';
+
+                    document.getElementById('ram-val').innerText = data.ram + '%';
+                    document.getElementById('ram-bar').style.width = data.ram + '%';
+
+                    document.getElementById('disk-val').innerText = data.disk + '%';
+                    document.getElementById('disk-bar').style.width = data.disk + '%';
+
+                    document.getElementById('uptime-val').innerText = data.uptime;
+                });
+        }, 5000);
+
+        // Viva Demo Button: Telegram पर तुरंत मैसेज भेजना
+        function triggerTestAlert() {
+            const btn = document.getElementById('alertBtn');
+            btn.innerText = "⏳ Sending...";
+            fetch('/test_alert', { method: 'POST' })
+                .then(res => res.json())
+                .then(data => {
+                    if (data.status === 'sent') {
+                        btn.innerText = "✅ Alert Sent!";
+                        alert("Telegram Alert Sent Successfully! Check your phone.");
+                    } else {
+                        btn.innerText = "❌ Check Token";
+                        alert("Failed to send! Check your Bot Token & Chat ID in app.py.");
+                    }
+                    setTimeout(() => { btn.innerText = "🔔 Test Telegram Alert"; }, 3000);
+                });
+        }
+    </script>
 </body>
 </html>
